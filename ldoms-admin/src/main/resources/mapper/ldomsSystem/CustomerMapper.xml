@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ldoms.ldomsSystem.mapper.CustomerMapper">
+    
+    <resultMap type="Customer" id="CustomerResult">
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerCnName"    column="customer_cn_name"    />
+        <result property="customerEnName"    column="customer_en_name"    />
+        <result property="nameAbbr"    column="name_abbr"    />
+        <result property="province"    column="province"    />
+        <result property="city"    column="city"    />
+        <result property="district"    column="district"    />
+        <result property="personinCharge"    column="personIn_charge"    />
+        <result property="contactNumber"    column="contact_number"    />
+        <result property="customerAddress"    column="customer_address"    />
+        <result property="customerEmail"    column="customer_email"    />
+        <result property="postalcode"    column="postalcode"    />
+        <result property="bankofdeposit"    column="bankofdeposit"    />
+        <result property="bankAccount"    column="bank_account"    />
+    </resultMap>
+
+    <resultMap id="CustomerContactResult" type="Customer" extends="CustomerResult">
+        <collection property="contactList" ofType="Contact" column="customer_id" select="selectContactList" />
+    </resultMap>
+
+    <resultMap type="Contact" id="ContactResult">
+        <result property="contactId"    column="contact_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="contactName"    column="contact_name"    />
+        <result property="title"    column="title"    />
+        <result property="mobile"    column="mobile"    />
+        <result property="telephone"    column="telephone"    />
+        <result property="fax"    column="fax"    />
+        <result property="contactEmail"    column="contact_email"    />
+    </resultMap>
+
+    <sql id="selectCustomerVo">
+        select customer_id, customer_cn_name, customer_en_name, name_abbr, province, city, district, personIn_charge, contact_number, customer_address, customer_email, postalcode, bankofdeposit, bank_account from customer
+    </sql>
+
+    <select id="selectCustomerList" parameterType="Customer" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        <where>  
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerCnName != null  and customerCnName != ''"> and customer_cn_name like concat('%', #{customerCnName}, '%')</if>
+            <if test="customerEnName != null  and customerEnName != ''"> and customer_en_name like concat('%', #{customerEnName}, '%')</if>
+            <if test="nameAbbr != null  and nameAbbr != ''"> and name_abbr like concat('%', #{nameAbbr}, '%')</if>
+            <if test="province != null  and province != ''"> and province like concat('%', #{province}, '%')</if>
+            <if test="city != null  and city != ''"> and city like concat('%', #{city}, '%')</if>
+            <if test="district != null  and district != ''"> and district like concat('%', #{district}, '%')</if>
+            <if test="personinCharge != null  and personinCharge != ''"> and personIn_charge like concat('%', #{personinCharge}, '%')</if>
+            <if test="contactNumber != null  and contactNumber != ''"> and contact_number = #{contactNumber}</if>
+            <if test="customerAddress != null  and customerAddress != ''"> and customer_address like concat('%', #{customerAddress}, '%')</if>
+            <if test="customerEmail != null  and customerEmail != ''"> and customer_email = #{customerEmail}</if>
+            <if test="postalcode != null  and postalcode != ''"> and postalcode = #{postalcode}</if>
+            <if test="bankofdeposit != null  and bankofdeposit != ''"> and bankofdeposit like concat('%', #{bankofdeposit}, '%')</if>
+            <if test="bankAccount != null  and bankAccount != ''"> and bank_account = #{bankAccount}</if>
+        </where>
+    </select>
+    
+    <select id="selectCustomerByCustomerId" parameterType="Long" resultMap="CustomerContactResult">
+        select customer_id, customer_cn_name, customer_en_name, name_abbr, province, city, district, personIn_charge, contact_number, customer_address, customer_email, postalcode, bankofdeposit, bank_account
+        from customer
+        where customer_id = #{customerId}
+    </select>
+
+    <select id="selectContactList" resultType="Contact" resultMap="ContactResult">
+        select contact_id, customer_id, contact_name, title, mobile, telephone, fax, contact_email
+        from contact
+        where customer_id = #{customer_id}
+    </select>
+
+    <insert id="insertCustomer" parameterType="Customer" useGeneratedKeys="true" keyProperty="customerId">
+        insert into customer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerCnName != null and customerCnName != ''">customer_cn_name,</if>
+            <if test="customerEnName != null">customer_en_name,</if>
+            <if test="nameAbbr != null">name_abbr,</if>
+            <if test="province != null and province != ''">province,</if>
+            <if test="city != null and city != ''">city,</if>
+            <if test="district != null">district,</if>
+            <if test="personinCharge != null and personinCharge != ''">personIn_charge,</if>
+            <if test="contactNumber != null and contactNumber != ''">contact_number,</if>
+            <if test="customerAddress != null and customerAddress != ''">customer_address,</if>
+            <if test="customerEmail != null and customerEmail != ''">customer_email,</if>
+            <if test="postalcode != null and postalcode != ''">postalcode,</if>
+            <if test="bankofdeposit != null and bankofdeposit != ''">bankofdeposit,</if>
+            <if test="bankAccount != null and bankAccount != ''">bank_account,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerCnName != null and customerCnName != ''">#{customerCnName},</if>
+            <if test="customerEnName != null">#{customerEnName},</if>
+            <if test="nameAbbr != null">#{nameAbbr},</if>
+            <if test="province != null and province != ''">#{province},</if>
+            <if test="city != null and city != ''">#{city},</if>
+            <if test="district != null">#{district},</if>
+            <if test="personinCharge != null and personinCharge != ''">#{personinCharge},</if>
+            <if test="contactNumber != null and contactNumber != ''">#{contactNumber},</if>
+            <if test="customerAddress != null and customerAddress != ''">#{customerAddress},</if>
+            <if test="customerEmail != null and customerEmail != ''">#{customerEmail},</if>
+            <if test="postalcode != null and postalcode != ''">#{postalcode},</if>
+            <if test="bankofdeposit != null and bankofdeposit != ''">#{bankofdeposit},</if>
+            <if test="bankAccount != null and bankAccount != ''">#{bankAccount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCustomer" parameterType="Customer">
+        update customer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerCnName != null and customerCnName != ''">customer_cn_name = #{customerCnName},</if>
+            <if test="customerEnName != null">customer_en_name = #{customerEnName},</if>
+            <if test="nameAbbr != null">name_abbr = #{nameAbbr},</if>
+            <if test="province != null and province != ''">province = #{province},</if>
+            <if test="city != null and city != ''">city = #{city},</if>
+            <if test="district != null">district = #{district},</if>
+            <if test="personinCharge != null and personinCharge != ''">personIn_charge = #{personinCharge},</if>
+            <if test="contactNumber != null and contactNumber != ''">contact_number = #{contactNumber},</if>
+            <if test="customerAddress != null and customerAddress != ''">customer_address = #{customerAddress},</if>
+            <if test="customerEmail != null and customerEmail != ''">customer_email = #{customerEmail},</if>
+            <if test="postalcode != null and postalcode != ''">postalcode = #{postalcode},</if>
+            <if test="bankofdeposit != null and bankofdeposit != ''">bankofdeposit = #{bankofdeposit},</if>
+            <if test="bankAccount != null and bankAccount != ''">bank_account = #{bankAccount},</if>
+        </trim>
+        where customer_id = #{customerId}
+    </update>
+
+    <delete id="deleteCustomerByCustomerId" parameterType="Long">
+        delete from customer where customer_id = #{customerId}
+    </delete>
+
+    <delete id="deleteCustomerByCustomerIds" parameterType="String">
+        delete from customer where customer_id in 
+        <foreach item="customerId" collection="array" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteContactByCustomerIds" parameterType="String">
+        delete from contact where customer_id in 
+        <foreach item="customerId" collection="array" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteContactByCustomerId" parameterType="Long">
+        delete from contact where customer_id = #{customerId}
+    </delete>
+
+    <insert id="batchContact">
+        insert into contact( contact_id, customer_id, contact_name, title, mobile, telephone, fax, contact_email) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.contactId}, #{item.customerId}, #{item.contactName}, #{item.title}, #{item.mobile}, #{item.telephone}, #{item.fax}, #{item.contactEmail})
+        </foreach>
+    </insert>
+</mapper>

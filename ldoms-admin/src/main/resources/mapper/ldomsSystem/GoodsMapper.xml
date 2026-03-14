@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ldoms.ldomsSystem.mapper.GoodsMapper">
+    
+    <resultMap type="Goods" id="GoodsResult">
+        <result property="goodsId"    column="goods_id"    />
+        <result property="goodsName"    column="goods_name"    />
+        <result property="type"    column="type"    />
+        <result property="packaging"    column="packaging"    />
+        <result property="unit"    column="unit"    />
+        <result property="length"    column="length"    />
+        <result property="width"    column="width"    />
+        <result property="height"    column="height"    />
+        <result property="weight"    column="weight"    />
+        <result property="temperature"    column="temperature"    />
+        <result property="shelfLife"    column="shelf_life"    />
+    </resultMap>
+
+    <resultMap id="GoodsOrdergoodsdetailResult" type="Goods" extends="GoodsResult">
+        <collection property="ordergoodsdetailList" ofType="Ordergoodsdetail" column="goods_id" select="selectOrdergoodsdetailList" />
+    </resultMap>
+
+    <resultMap type="Ordergoodsdetail" id="OrdergoodsdetailResult">
+        <result property="ordergoodsId"    column="ordergoods_id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="goodsId"    column="goods_id"    />
+        <result property="goodsName"    column="goods_name"    />
+        <result property="type"    column="type"    />
+        <result property="packaging"    column="packaging"    />
+        <result property="unit"    column="unit"    />
+        <result property="length"    column="length"    />
+        <result property="width"    column="width"    />
+        <result property="height"    column="height"    />
+        <result property="weight"    column="weight"    />
+        <result property="temperature"    column="temperature"    />
+        <result property="shelfLife"    column="shelf_life"    />
+    </resultMap>
+
+    <sql id="selectGoodsVo">
+        select goods_id, goods_name, type, packaging, unit, length, width, height, weight, temperature, shelf_life from goods
+    </sql>
+
+    <select id="selectGoodsList" parameterType="Goods" resultMap="GoodsResult">
+        <include refid="selectGoodsVo"/>
+        <where>  
+            <if test="goodsId != null "> and goods_id = #{goodsId}</if>
+            <if test="goodsName != null  and goodsName != ''"> and goods_name like concat('%', #{goodsName}, '%')</if>
+            <if test="type != null  and type != ''"> and type like concat('%', #{type}, '%')</if>
+            <if test="packaging != null  and packaging != ''"> and packaging like concat('%', #{packaging}, '%')</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="length != null "> and length = #{length}</if>
+            <if test="width != null "> and width = #{width}</if>
+            <if test="height != null "> and height = #{height}</if>
+            <if test="weight != null "> and weight = #{weight}</if>
+            <if test="temperature != null "> and temperature = #{temperature}</if>
+            <if test="shelfLife != null "> and shelf_life = #{shelfLife}</if>
+        </where>
+    </select>
+    
+    <select id="selectGoodsByGoodsId" parameterType="Long" resultMap="GoodsOrdergoodsdetailResult">
+        select goods_id, goods_name, type, packaging, unit, length, width, height, weight, temperature, shelf_life
+        from goods
+        where goods_id = #{goodsId}
+    </select>
+
+    <select id="selectOrdergoodsdetailList" resultType="Ordergoodsdetail" resultMap="OrdergoodsdetailResult">
+        select ordergoods_id, order_id, goods_id, goods_name, type, packaging, unit, length, width, height, weight, temperature, shelf_life
+        from ordergoodsdetail
+        where goods_id = #{goods_id}
+    </select>
+
+    <insert id="insertGoods" parameterType="Goods" useGeneratedKeys="true" keyProperty="goodsId">
+        insert into goods
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="goodsName != null and goodsName != ''">goods_name,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="packaging != null and packaging != ''">packaging,</if>
+            <if test="unit != null">unit,</if>
+            <if test="length != null">length,</if>
+            <if test="width != null">width,</if>
+            <if test="height != null">height,</if>
+            <if test="weight != null">weight,</if>
+            <if test="temperature != null">temperature,</if>
+            <if test="shelfLife != null">shelf_life,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="goodsName != null and goodsName != ''">#{goodsName},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="packaging != null and packaging != ''">#{packaging},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="length != null">#{length},</if>
+            <if test="width != null">#{width},</if>
+            <if test="height != null">#{height},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="temperature != null">#{temperature},</if>
+            <if test="shelfLife != null">#{shelfLife},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGoods" parameterType="Goods">
+        update goods
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="goodsName != null and goodsName != ''">goods_name = #{goodsName},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="packaging != null and packaging != ''">packaging = #{packaging},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="length != null">length = #{length},</if>
+            <if test="width != null">width = #{width},</if>
+            <if test="height != null">height = #{height},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="temperature != null">temperature = #{temperature},</if>
+            <if test="shelfLife != null">shelf_life = #{shelfLife},</if>
+        </trim>
+        where goods_id = #{goodsId}
+    </update>
+
+    <delete id="deleteGoodsByGoodsId" parameterType="Long">
+        delete from goods where goods_id = #{goodsId}
+    </delete>
+
+    <delete id="deleteGoodsByGoodsIds" parameterType="String">
+        delete from goods where goods_id in 
+        <foreach item="goodsId" collection="array" open="(" separator="," close=")">
+            #{goodsId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteOrdergoodsdetailByGoodsIds" parameterType="String">
+        delete from ordergoodsdetail where goods_id in 
+        <foreach item="goodsId" collection="array" open="(" separator="," close=")">
+            #{goodsId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOrdergoodsdetailByGoodsId" parameterType="Long">
+        delete from ordergoodsdetail where goods_id = #{goodsId}
+    </delete>
+
+    <insert id="batchOrdergoodsdetail">
+        insert into ordergoodsdetail( ordergoods_id, order_id, goods_id, goods_name, type, packaging, unit, length, width, height, weight, temperature, shelf_life) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.ordergoodsId}, #{item.orderId}, #{item.goodsId}, #{item.goodsName}, #{item.type}, #{item.packaging}, #{item.unit}, #{item.length}, #{item.width}, #{item.height}, #{item.weight}, #{item.temperature}, #{item.shelfLife})
+        </foreach>
+    </insert>
+</mapper>

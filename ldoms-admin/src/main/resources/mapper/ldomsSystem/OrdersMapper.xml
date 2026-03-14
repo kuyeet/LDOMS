@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ldoms.ldomsSystem.mapper.OrdersMapper">
+    
+    <resultMap type="Orders" id="OrdersResult">
+        <result property="ordersId"    column="orders_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="orderDate"    column="order_date"    />
+        <result property="shipper"    column="shipper"    />
+        <result property="shipperPhone"    column="shipper_phone"    />
+        <result property="shippingAddress"    column="shipping_address"    />
+        <result property="shippingPcd"    column="shipping_pcd"    />
+        <result property="shipperEmail"    column="shipper_email"    />
+        <result property="recipient"    column="recipient"    />
+        <result property="recipientPhone"    column="recipient_phone"    />
+        <result property="deliveryAddress"    column="delivery_address"    />
+        <result property="deliveryPcd"    column="delivery_pcd"    />
+        <result property="recipientEmail"    column="recipient_email"    />
+        <result property="auditorComment"    column="auditor_comment"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="notes"    column="notes"    />
+    </resultMap>
+
+    <sql id="selectOrdersVo">
+        select orders_id, customer_id, order_date, shipper, shipper_phone, shipping_address, shipping_pcd, shipper_email, recipient, recipient_phone, delivery_address, delivery_pcd, recipient_email, auditor_comment, audit_status, notes from orders
+    </sql>
+
+    <select id="selectOrdersList" parameterType="Orders" resultMap="OrdersResult">
+        <include refid="selectOrdersVo"/>
+        <where>  
+            <if test="ordersId != null "> and orders_id = #{ordersId}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="orderDate != null "> and order_date = #{orderDate}</if>
+            <if test="shipper != null  and shipper != ''"> and shipper like concat('%', #{shipper}, '%')</if>
+            <if test="shipperPhone != null  and shipperPhone != ''"> and shipper_phone = #{shipperPhone}</if>
+            <if test="shippingAddress != null  and shippingAddress != ''"> and shipping_address like concat('%', #{shippingAddress}, '%')</if>
+            <if test="shippingPcd != null  and shippingPcd != ''"> and shipping_pcd like concat('%', #{shippingPcd}, '%')</if>
+            <if test="shipperEmail != null  and shipperEmail != ''"> and shipper_email = #{shipperEmail}</if>
+            <if test="recipient != null  and recipient != ''"> and recipient like concat('%', #{recipient}, '%')</if>
+            <if test="recipientPhone != null  and recipientPhone != ''"> and recipient_phone = #{recipientPhone}</if>
+            <if test="deliveryAddress != null  and deliveryAddress != ''"> and delivery_address like concat('%', #{deliveryAddress}, '%')</if>
+            <if test="deliveryPcd != null  and deliveryPcd != ''"> and delivery_pcd like concat('%', #{deliveryPcd}, '%')</if>
+            <if test="recipientEmail != null  and recipientEmail != ''"> and recipient_email = #{recipientEmail}</if>
+            <if test="auditorComment != null  and auditorComment != ''"> and auditor_comment like concat('%', #{auditorComment}, '%')</if>
+            <if test="auditStatus != null  and auditStatus != ''"> and audit_status = #{auditStatus}</if>
+            <if test="notes != null  and notes != ''"> and notes = #{notes}</if>
+        </where>
+    </select>
+    
+    <select id="selectOrdersByOrdersId" parameterType="Long" resultMap="OrdersResult">
+        <include refid="selectOrdersVo"/>
+        where orders_id = #{ordersId}
+    </select>
+
+    <insert id="insertOrders" parameterType="Orders" useGeneratedKeys="true" keyProperty="ordersId">
+        insert into orders
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="orderDate != null">order_date,</if>
+            <if test="shipper != null and shipper != ''">shipper,</if>
+            <if test="shipperPhone != null and shipperPhone != ''">shipper_phone,</if>
+            <if test="shippingAddress != null and shippingAddress != ''">shipping_address,</if>
+            <if test="shippingPcd != null and shippingPcd != ''">shipping_pcd,</if>
+            <if test="shipperEmail != null and shipperEmail != ''">shipper_email,</if>
+            <if test="recipient != null and recipient != ''">recipient,</if>
+            <if test="recipientPhone != null and recipientPhone != ''">recipient_phone,</if>
+            <if test="deliveryAddress != null and deliveryAddress != ''">delivery_address,</if>
+            <if test="deliveryPcd != null and deliveryPcd != ''">delivery_pcd,</if>
+            <if test="recipientEmail != null and recipientEmail != ''">recipient_email,</if>
+            <if test="auditorComment != null and auditorComment != ''">auditor_comment,</if>
+            <if test="auditStatus != null and auditStatus != ''">audit_status,</if>
+            <if test="notes != null">notes,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="orderDate != null">#{orderDate},</if>
+            <if test="shipper != null and shipper != ''">#{shipper},</if>
+            <if test="shipperPhone != null and shipperPhone != ''">#{shipperPhone},</if>
+            <if test="shippingAddress != null and shippingAddress != ''">#{shippingAddress},</if>
+            <if test="shippingPcd != null and shippingPcd != ''">#{shippingPcd},</if>
+            <if test="shipperEmail != null and shipperEmail != ''">#{shipperEmail},</if>
+            <if test="recipient != null and recipient != ''">#{recipient},</if>
+            <if test="recipientPhone != null and recipientPhone != ''">#{recipientPhone},</if>
+            <if test="deliveryAddress != null and deliveryAddress != ''">#{deliveryAddress},</if>
+            <if test="deliveryPcd != null and deliveryPcd != ''">#{deliveryPcd},</if>
+            <if test="recipientEmail != null and recipientEmail != ''">#{recipientEmail},</if>
+            <if test="auditorComment != null and auditorComment != ''">#{auditorComment},</if>
+            <if test="auditStatus != null and auditStatus != ''">#{auditStatus},</if>
+            <if test="notes != null">#{notes},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOrders" parameterType="Orders">
+        update orders
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="shipper != null and shipper != ''">shipper = #{shipper},</if>
+            <if test="shipperPhone != null and shipperPhone != ''">shipper_phone = #{shipperPhone},</if>
+            <if test="shippingAddress != null and shippingAddress != ''">shipping_address = #{shippingAddress},</if>
+            <if test="shippingPcd != null and shippingPcd != ''">shipping_pcd = #{shippingPcd},</if>
+            <if test="shipperEmail != null and shipperEmail != ''">shipper_email = #{shipperEmail},</if>
+            <if test="recipient != null and recipient != ''">recipient = #{recipient},</if>
+            <if test="recipientPhone != null and recipientPhone != ''">recipient_phone = #{recipientPhone},</if>
+            <if test="deliveryAddress != null and deliveryAddress != ''">delivery_address = #{deliveryAddress},</if>
+            <if test="deliveryPcd != null and deliveryPcd != ''">delivery_pcd = #{deliveryPcd},</if>
+            <if test="recipientEmail != null and recipientEmail != ''">recipient_email = #{recipientEmail},</if>
+            <if test="auditorComment != null and auditorComment != ''">auditor_comment = #{auditorComment},</if>
+            <if test="auditStatus != null and auditStatus != ''">audit_status = #{auditStatus},</if>
+            <if test="notes != null">notes = #{notes},</if>
+        </trim>
+        where orders_id = #{ordersId}
+    </update>
+
+    <delete id="deleteOrdersByOrdersId" parameterType="Long">
+        delete from orders where orders_id = #{ordersId}
+    </delete>
+
+    <delete id="deleteOrdersByOrdersIds" parameterType="String">
+        delete from orders where orders_id in 
+        <foreach item="ordersId" collection="array" open="(" separator="," close=")">
+            #{ordersId}
+        </foreach>
+    </delete>
+</mapper>

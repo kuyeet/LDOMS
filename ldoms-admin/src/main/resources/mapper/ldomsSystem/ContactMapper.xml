@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ldoms.ldomsSystem.mapper.ContactMapper">
+    
+    <resultMap type="Contact" id="ContactResult">
+        <result property="contactId"    column="contact_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="contactName"    column="contact_name"    />
+        <result property="title"    column="title"    />
+        <result property="mobile"    column="mobile"    />
+        <result property="telephone"    column="telephone"    />
+        <result property="fax"    column="fax"    />
+        <result property="contactEmail"    column="contact_email"    />
+    </resultMap>
+
+    <sql id="selectContactVo">
+        select contact_id, customer_id, contact_name, title, mobile, telephone, fax, contact_email from contact
+    </sql>
+
+    <select id="selectContactList" parameterType="Contact" resultMap="ContactResult">
+        <include refid="selectContactVo"/>
+        <where>  
+            <if test="contactId != null "> and contact_id = #{contactId}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="contactName != null  and contactName != ''"> and contact_name like concat('%', #{contactName}, '%')</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="mobile != null  and mobile != ''"> and mobile = #{mobile}</if>
+            <if test="telephone != null  and telephone != ''"> and telephone = #{telephone}</if>
+            <if test="fax != null  and fax != ''"> and fax = #{fax}</if>
+            <if test="contactEmail != null  and contactEmail != ''"> and contact_email = #{contactEmail}</if>
+        </where>
+    </select>
+    
+    <select id="selectContactByContactId" parameterType="Long" resultMap="ContactResult">
+        <include refid="selectContactVo"/>
+        where contact_id = #{contactId}
+    </select>
+
+    <insert id="insertContact" parameterType="Contact" useGeneratedKeys="true" keyProperty="contactId">
+        insert into contact
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="contactName != null and contactName != ''">contact_name,</if>
+            <if test="title != null">title,</if>
+            <if test="mobile != null and mobile != ''">mobile,</if>
+            <if test="telephone != null and telephone != ''">telephone,</if>
+            <if test="fax != null">fax,</if>
+            <if test="contactEmail != null and contactEmail != ''">contact_email,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="contactName != null and contactName != ''">#{contactName},</if>
+            <if test="title != null">#{title},</if>
+            <if test="mobile != null and mobile != ''">#{mobile},</if>
+            <if test="telephone != null and telephone != ''">#{telephone},</if>
+            <if test="fax != null">#{fax},</if>
+            <if test="contactEmail != null and contactEmail != ''">#{contactEmail},</if>
+         </trim>
+    </insert>
+
+    <update id="updateContact" parameterType="Contact">
+        update contact
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="contactName != null and contactName != ''">contact_name = #{contactName},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="mobile != null and mobile != ''">mobile = #{mobile},</if>
+            <if test="telephone != null and telephone != ''">telephone = #{telephone},</if>
+            <if test="fax != null">fax = #{fax},</if>
+            <if test="contactEmail != null and contactEmail != ''">contact_email = #{contactEmail},</if>
+        </trim>
+        where contact_id = #{contactId}
+    </update>
+
+    <delete id="deleteContactByContactId" parameterType="Long">
+        delete from contact where contact_id = #{contactId}
+    </delete>
+
+    <delete id="deleteContactByContactIds" parameterType="String">
+        delete from contact where contact_id in 
+        <foreach item="contactId" collection="array" open="(" separator="," close=")">
+            #{contactId}
+        </foreach>
+    </delete>
+</mapper>
